@@ -196,8 +196,8 @@ export default function Home({ account, userId }: { account: React.ReactNode; us
     if(starred) try { setFavorites(JSON.parse(starred)); } catch {}
     const accessibility=window.localStorage.getItem("promptlife-accessibility");
     if(accessibility) try { const saved=JSON.parse(accessibility);setPromptLanguage(saved.language||"en");setSimpleLanguage(Boolean(saved.simple)); } catch {}
-    fetch("/api/workspaces").then(response=>response.ok?response.json():null).then(data=>{if(data?.items)setWorkspaces(data.items);}).catch(()=>{});
-    fetch("/api/documents").then(response=>response.ok?response.json():null).then(data=>{if(data?.items)setDocuments(data.items);}).catch(()=>{});
+    fetch("/api/workspaces").then(response=>response.ok?(response.json() as Promise<{ items: StudentWorkspace[] }>):null).then(data=>{if(data?.items)setWorkspaces(data.items);}).catch(()=>{});
+    fetch("/api/documents").then(response=>response.ok?(response.json() as Promise<{ items: UploadedDocument[] }>):null).then(data=>{if(data?.items)setDocuments(data.items);}).catch(()=>{});
     return ()=>window.speechSynthesis?.cancel();
   },[]);
 
@@ -224,18 +224,18 @@ export default function Home({ account, userId }: { account: React.ReactNode; us
     try{
       const response=await fetch("/api/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({journeyId:selected.id,answers:values,preferences:{tone,detail}})});
       if(!response.ok)throw new Error("Could not create journey");
-      const data=await response.json();setResult(data);setEditablePrompt(data.prompt);
+      const data=await response.json() as Result;setResult(data);setEditablePrompt(data.prompt);
     }finally{setLoading(false);}
   }
   async function copyPrompt(){await navigator.clipboard.writeText(editablePrompt);setCopied(true);window.setTimeout(()=>setCopied(false),1600);}
   async function generateDirectPrompts(enrichedSituation:string){
     if(selectedDocumentIds.length){
       const contextResponse=await fetch("/api/documents/context",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ids:selectedDocumentIds})});
-      if(contextResponse.ok){const data=await contextResponse.json();if(data.context)enrichedSituation+="\n\nUploaded reference material:\n"+data.context;}
+      if(contextResponse.ok){const data=await contextResponse.json() as { context: string };if(data.context)enrichedSituation+="\n\nUploaded reference material:\n"+data.context;}
     }
     const response=await fetch("/api/direct",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({situation:enrichedSituation,language:promptLanguage,simpleLanguage})});
     if(!response.ok)throw new Error("Could not create prompts");
-    const data=await response.json();
+    const data=await response.json() as { prompts: DirectPrompt[] };
     const prompts=data.prompts||[];
     setDirectPrompts(prompts);
     const next=[{id:String(Date.now()),situation:situation.trim(),prompts,createdAt:new Date().toISOString()},...savedSessions].slice(0,8);
@@ -253,7 +253,13 @@ export default function Home({ account, userId }: { account: React.ReactNode; us
     const form=new FormData();form.set("file",file);form.set("workspaceId",selectedWorkspaceId);
     const response=await fetch("/api/documents",{method:"POST",body:form});
     const data=await response.json().catch(()=>({}));
-    if(response.ok){setDocuments(current=>[data.item,...current]);setSelectedDocumentIds(current=>[data.item.id,...current].slice(0,3));}else setUploadError(data.error||"Could not upload this file");
+    if(response.ok){
+      const {item}=data as { item: UploadedDocument };
+      setDocuments(current=>[item,...current]);setSelectedDocumentIds(current=>[item.id,...current].slice(0,3));
+    }else{
+      const {error}=data as { error?: string };
+      setUploadError(error||"Could not upload this file");
+    }
     setUploadingDocument(false);
   }
   function toggleDocument(id:string){setSelectedDocumentIds(current=>current.includes(id)?current.filter(item=>item!==id):current.length<3?[...current,id]:current);}
@@ -264,7 +270,7 @@ export default function Home({ account, userId }: { account: React.ReactNode; us
       if(!skipQuestions&&followUpQuestions.length===0){
         const check=await fetch("/api/followup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({situation})});
         if(!check.ok)throw new Error("Could not check details");
-        const data=await check.json();
+        const data=await check.json() as { questions: FollowUpQuestion[] };
         if(data.questions?.length){setFollowUpQuestions(data.questions);setDirectLoading(false);return;}
       }
       const details=followUpQuestions.map(question=>followUpAnswers[question.id]?.trim()&&question.label+" "+followUpAnswers[question.id].trim()).filter(Boolean);
@@ -300,7 +306,7 @@ export default function Home({ account, userId }: { account: React.ReactNode; us
       const enriched=[challengeScenario,"Goal: "+guideValues.goal,"Constraints: "+guideValues.constraints,"Preferred output: "+guideValues.format].join("\n");
       const response=await fetch("/api/direct",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({situation:enriched})});
       if(!response.ok)throw new Error("Could not run comparison");
-      const data=await response.json();
+      const data=await response.json() as { prompts: DirectPrompt[] };
       const prompts:DirectPrompt[]=data.prompts||[];
       setChallengeResult({prompt:prompts[prompts.length-1]?.prompt||prompts[0]?.prompt||"",seconds:Math.max(1,Math.round((Date.now()-guideStartedAt)/1000))});
       setGuideStartedAt(null);

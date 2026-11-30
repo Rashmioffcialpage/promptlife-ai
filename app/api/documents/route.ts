@@ -20,6 +20,8 @@ export async function GET() {
 export async function POST(request: Request) {
   const user = await getUser();
   if (!user) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
+  const bucket = env.BUCKET;
+  if (!bucket) return NextResponse.json({ error: "Document storage is unavailable" }, { status: 503 });
   const form = await request.formData();
   const file = form.get("file");
   const workspaceId = typeof form.get("workspaceId") === "string" && form.get("workspaceId") !== "none" ? String(form.get("workspaceId")) : null;
@@ -30,7 +32,7 @@ export async function POST(request: Request) {
   if (!extractedText) return NextResponse.json({ error: "No readable text was found in this file" }, { status: 422 });
   const id = crypto.randomUUID();
   const objectKey = `${user.userId}/${id}/${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-  await env.BUCKET.put(objectKey, await file.arrayBuffer(), { httpMetadata: { contentType: file.type } });
+  await bucket.put(objectKey, await file.arrayBuffer(), { httpMetadata: { contentType: file.type } });
   const item = { id, userId: user.userId, workspaceId, name: file.name.slice(0, 200), contentType: file.type || "application/octet-stream", size: String(file.size), objectKey, extractedText, createdAt: new Date().toISOString() };
   await getDb().insert(documentUploads).values(item);
   return NextResponse.json({ item: { id, name: item.name, contentType: item.contentType, size: item.size, workspaceId, createdAt: item.createdAt } }, { status: 201 });
@@ -39,11 +41,13 @@ export async function POST(request: Request) {
 export async function DELETE(request: Request) {
   const user = await getUser();
   if (!user) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
+  const bucket = env.BUCKET;
+  if (!bucket) return NextResponse.json({ error: "Document storage is unavailable" }, { status: 503 });
   const body = await request.json().catch(() => null) as null | { id?: unknown };
   const id = typeof body?.id === "string" ? body.id : "";
   const owned = await getDb().select({ objectKey: documentUploads.objectKey }).from(documentUploads).where(and(eq(documentUploads.id, id), eq(documentUploads.userId, user.userId))).limit(1);
   if (!owned.length) return NextResponse.json({ error: "File not found" }, { status: 404 });
-  await env.BUCKET.delete(owned[0].objectKey);
+  await bucket.delete(owned[0].objectKey);
   await getDb().delete(documentUploads).where(and(eq(documentUploads.id, id), eq(documentUploads.userId, user.userId)));
   return NextResponse.json({ ok: true });
 }

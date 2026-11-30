@@ -58,7 +58,7 @@ export function HistoryClient({ initialItems, initialWorkspaces, userId }: { use
     if (!workspaceName.trim()) return;
     setCreatingWorkspace(true);
     const response = await fetch("/api/workspaces", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: workspaceName, type: workspaceType }) });
-    if (response.ok) { const data = await response.json(); setWorkspaces((current) => [data.item, ...current]); setWorkspaceName(""); }
+    if (response.ok) { const data = await response.json() as { item: StudentWorkspace }; setWorkspaces((current) => [data.item, ...current]); setWorkspaceName(""); }
     setCreatingWorkspace(false);
   }
   async function removeWorkspace(id: string) {

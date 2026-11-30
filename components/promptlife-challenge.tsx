@@ -28,7 +28,7 @@ export default function ChallengePage(){
       const enriched=[scenario,"Goal: "+guideValues.goal,"Constraints: "+guideValues.constraints,"Preferred output: "+guideValues.format].join("\n");
       const response=await fetch("/api/direct",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({situation:enriched})});
       if(!response.ok)throw new Error("Could not run comparison");
-      const data=await response.json();
+      const data=await response.json() as { prompts: DirectPrompt[] };
       const prompts:DirectPrompt[]=data.prompts||[];
       setGenerated({prompt:prompts[prompts.length-1]?.prompt||prompts[0]?.prompt||"",seconds:Math.max(1,Math.round((Date.now()-guideStartedAt)/1000))});
       setGuideStartedAt(null);
