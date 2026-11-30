@@ -4,8 +4,7 @@
 
 PromptLife AI helps students turn everyday questions about assignments, studying, research, and career preparation into clear prompts. Students describe what they’re working on, answer focused follow-up questions, and review the resulting prompt before using it with an AI assistant.
 
-**[Open the live app](https://promptlife-ai.rashmithimmaraju14.chatgpt.site/)** · **[Watch the product walkthrough](https://promptlife-ai.rashmithimmaraju14.chatgpt.site/demo)**
-
+**[Open the live app](https://promptlife-ai.rashmithimmaraju14.chatgpt.site/)** · **[Watch the product walkthrough](https://promptlife-ai.rashmithimmaraju14.chatgpt.site/demo)** · **[View the LIU AI Innovation Challenge pitch deck](https://docs.google.com/presentation/d/1OJazDUWPdDqVck50dmsfBNa6lpzPhlR0w-J1V7KcBKw/edit?usp=drivesdk)**
 ## How it works
 
 1. **Describe the situation.** Explain what you’re working on in your own words.
