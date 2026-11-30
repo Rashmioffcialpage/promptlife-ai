@@ -141,7 +141,7 @@ function scoreStudentInput(text:string,answers:Record<string,string>,hasReferenc
 function Brand() {
   return <span className="flex items-center gap-3">
     <span className="robot-mark" aria-hidden="true"><img src="/student-help-mascot-auth.webp" alt=""/></span>
-    <span className="brand-word">prompt<span>life</span><i>AI</i></span>
+    <span className="brand-word">prompt<span>life</span></span>
   </span>;
 }
 
