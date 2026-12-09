@@ -1,11 +1,10 @@
-import { env } from "cloudflare:workers";
 import { z } from "zod";
 import { roleSchema } from "./account-model";
 
 export const flowCookie = "promptlife_google_flow";
 
 export function googleConfig() {
-  const settings = env as unknown as Record<string, string | undefined>;
+  const settings = process.env;
   const id = settings.GOOGLE_CLIENT_ID;
   const secret = settings.GOOGLE_CLIENT_SECRET;
   const key = settings.PROMPTLIFE_SESSION_SECRET;

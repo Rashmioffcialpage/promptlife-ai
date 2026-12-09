@@ -1,6 +1,6 @@
-import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { primaryKey, index, integer, bigint, boolean, pgTable, text } from "drizzle-orm/pg-core";
 
-export const promptHistory = sqliteTable(
+export const promptHistory = pgTable(
   "prompt_history",
   {
     id: text("id").primaryKey(),
@@ -15,7 +15,7 @@ export const promptHistory = sqliteTable(
   (table) => [index("prompt_history_user_created_idx").on(table.userId, table.createdAt)],
 );
 
-export const courseWorkspaces = sqliteTable(
+export const courseWorkspaces = pgTable(
   "course_workspaces",
   {
     id: text("id").primaryKey(),
@@ -27,7 +27,7 @@ export const courseWorkspaces = sqliteTable(
   (table) => [index("course_workspaces_user_created_idx").on(table.userId, table.createdAt)],
 );
 
-export const documentUploads = sqliteTable(
+export const documentUploads = pgTable(
   "document_uploads",
   {
     id: text("id").primaryKey(),
@@ -47,7 +47,7 @@ export type PromptHistoryItem = typeof promptHistory.$inferSelect;
 export type CourseWorkspace = typeof courseWorkspaces.$inferSelect;
 export type DocumentUpload = typeof documentUploads.$inferSelect;
 
-export const accounts = sqliteTable("accounts", {
+export const accounts = pgTable("accounts", {
   id: text("id").primaryKey(),
   email: text("email").notNull().unique(),
   fullName: text("full_name").notNull(),
@@ -56,18 +56,34 @@ export const accounts = sqliteTable("accounts", {
   role: text("role").notNull(),
   roles: text("roles").notNull(),
   profiles: text("profiles").notNull().default("{}"),
-  profileComplete: integer("profile_complete", { mode: "boolean" }).notNull().default(false),
+  profileComplete: boolean("profile_complete").notNull().default(false),
   acceptedAt: text("accepted_at").notNull(),
 });
 
-export const accountSessions = sqliteTable("account_sessions", {
+export const accountSessions = pgTable("account_sessions", {
   tokenHash: text("token_hash").primaryKey(),
   accountId: text("account_id").notNull().references(() => accounts.id),
-  expires: integer("expires").notNull(),
+  expires: bigint("expires", { mode: "number" }).notNull(),
 }, table => [index("account_sessions_expiry").on(table.expires)]);
 
-export const authAttempts = sqliteTable("auth_attempts", {
+export const authAttempts = pgTable("auth_attempts", {
   key: text("key").primaryKey(),
-  window: integer("window").notNull(),
+  window: bigint("window", { mode: "number" }).notNull(),
   count: integer("count").notNull(),
 });
+
+
+export const studentAssignments = pgTable(
+  "student_assignments",
+  {
+    userId: text("user_id").notNull(),
+    id: text("id").notNull(),
+    payload: text("payload").notNull(),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.id] }),
+    index("student_assignments_user_updated_idx")
+      .on(table.userId, table.updatedAt),
+  ],
+);
