@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&display=swap');
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "../vendor/shadcn-tailwind-4.13.0.css";
@@ -338,3 +340,197 @@ p,li,label,input,textarea,select{letter-spacing:0}
 .promptbot-intro img,.demo-bot img,.demo-final img{height:auto;object-fit:contain}
 .aw-brand{display:inline-flex;align-items:center;gap:.3rem}
 .aw-brand img{object-fit:contain}
+
+/* Student-first public entry and inline authentication */
+.pl-welcome{min-height:100vh;background:#f4f8fc;color:#172c49;font-family:Arial,Helvetica,sans-serif;display:flex;flex-direction:column;padding:0 clamp(20px,5vw,72px)}
+.pl-welcome-header,.pl-welcome-footer{width:100%;max-width:1160px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:24px 0}
+.pl-logo,.pl-demo{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:#173759}.pl-logo{font-size:19px;font-weight:600}.pl-logo img{object-fit:contain}.pl-demo{font-size:14px}.pl-demo:hover{text-decoration:underline}
+.pl-welcome-grid{width:100%;max-width:1080px;margin:auto;display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:clamp(28px,6vw,84px);padding:32px 0 48px}
+.pl-intro{position:relative;min-width:0;padding:24px 0}.pl-eyebrow{font-size:11px;letter-spacing:.14em;font-weight:600;color:#315e89}.pl-intro h1{font-size:clamp(32px,4vw,51px);line-height:1.12;letter-spacing:-.045em;font-weight:500;margin:16px 0}.pl-intro>p{font-size:16px;line-height:1.65;color:#50647b;max-width:460px;margin-bottom:32px}.pl-feature{display:flex;align-items:center;gap:14px;margin:18px 0}.pl-feature>span{width:42px;height:42px;flex:none;display:grid;place-items:center;background:#e3eefb;border-radius:12px;color:#315e89}.pl-feature h3{font-size:15px;font-weight:600}.pl-feature p{font-size:13px;line-height:1.5;color:#53687f;margin-top:3px}.pl-study-mascot{object-fit:contain;margin-top:12px;width:120px;height:120px}
+.pl-auth-card{min-width:0;display:grid;gap:15px;background:white;border:1px solid #dce5ef;border-radius:22px;padding:clamp(22px,3vw,38px);box-shadow:0 12px 42px #1737590a;color:#172c49}.pl-auth-card .sign-dialog-title{font-size:28px;font-weight:500;letter-spacing:-.035em;padding:0}.pl-auth-card .sign-dialog-copy{color:#53687f;font-size:14px;margin-top:7px}.pl-role-picker{display:grid;gap:6px;font-size:13px}.pl-role-picker select,.pl-auth-card .auth-field input{width:100%;min-height:44px;border:1px solid #cbd7e5;border-radius:9px;padding:10px 12px;background:white;color:#172c49;font-size:14px}.pl-auth-card .auth-password input{padding-right:42px}.pl-auth-card .auth-field{font-size:13px;gap:6px}.pl-auth-card .auth-fields{gap:12px}.pl-auth-card .sign-dialog-method{min-height:44px;border-radius:9px;font-size:14px;font-weight:500}.pl-auth-card .sign-dialog-primary{background:#234f80;border-color:#234f80;color:white}.pl-auth-card .sign-dialog-primary:hover:not(:disabled){background:#173759}.pl-auth-card .auth-google{border-color:#cbd7e5;color:#172c49}.pl-auth-card .auth-link,.pl-auth-card .auth-terms a{color:#24588f}.pl-auth-card .auth-switch,.pl-auth-card .auth-terms{font-size:13px}.pl-auth-card .auth-divider{font-size:12px}.pl-welcome :is(a,button,input,select):focus-visible{outline:2px solid #3979b7;outline-offset:3px}.pl-welcome-footer{font-size:12px;color:#53687f;border-top:1px solid #dce5ef}.pl-welcome-footer nav{display:flex;gap:18px}.pl-welcome-footer a:hover{text-decoration:underline}
+@media(max-width:760px){.pl-welcome-grid{grid-template-columns:1fr;gap:12px;padding-top:8px}.pl-intro{padding:12px 0}.pl-intro>p{margin-bottom:16px}.pl-feature,.pl-study-mascot{display:none}.pl-welcome-header{padding:16px 0}.pl-logo{font-size:16px}.pl-demo{font-size:12px}.pl-welcome-footer{flex-wrap:wrap}}
+/* Original PromptLife AI robot */
+.pl-study-mascot {
+  display: block;
+  width: 240px;
+  height: 240px;
+  object-fit: contain;
+  margin: 15px auto 0;
+}
+
+/* Original header logo */
+.pl-logo img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+}
+
+/* Keep robot visible on mobile */
+@media (max-width: 760px) {
+  .pl-study-mascot {
+    display: block;
+    width: 180px;
+    height: 180px;
+    margin: 10px auto;
+  }
+
+  .pl-logo img {
+    width: 44px;
+    height: 44px;
+  }
+}
+/* PromptLife polished navigation v1 */
+.pl-polished-header .topbar-inner { position: relative; }
+.pl-polished-header .pl-polished-tabs { display:flex; align-items:center; gap:4px!important; padding:4px; border:1px solid rgba(174,182,210,.12); border-radius:12px; background:rgba(174,182,210,.045); }
+.pl-polished-header .pl-polished-tabs .top-link { height:38px; padding:0 16px; border-radius:8px; font-weight:500; color:#aeb6d2; transition:background .18s ease,color .18s ease,box-shadow .18s ease; text-decoration:none; }
+.pl-polished-header .pl-polished-tabs .top-link:hover { color:#fff; background:rgba(174,182,210,.10); }
+.pl-polished-header .pl-polished-tabs .top-link-active { color:#fff; background:rgba(107,102,255,.16); box-shadow:inset 0 0 0 1px rgba(110,231,247,.16); }
+.pl-polished-header .pl-polished-tabs .top-link-active::after { left:32%; right:32%; bottom:3px; height:2px; border-radius:2px; }
+.pl-polished-header .pl-polished-tabs .top-link:focus-visible,.pl-polished-header .pl-header-avatar:focus-visible { outline:2px solid #6ee7f7; outline-offset:3px; }
+.pl-polished-header .pl-header-avatar { width:40px; height:40px; padding:0; border-radius:50%; overflow:hidden; justify-content:center; background:rgba(174,182,210,.06); }
+.pl-polished-header .pl-header-avatar img { width:100%; height:100%; object-fit:cover; border-radius:50%; display:block; }
+@media(max-width:1023px) {
+ .pl-polished-header .topbar-inner { height:auto!important; min-height:64px; display:grid; grid-template-columns:1fr auto; gap:6px; padding-top:8px; padding-bottom:8px; }
+ .pl-polished-header .brand-toggle { justify-self:start; }
+ .pl-polished-header .topbar-inner > div:last-child { grid-column:2; grid-row:1; }
+ .pl-polished-header .pl-polished-tabs { position:static; transform:none; grid-column:1/-1; grid-row:2; overflow-x:auto; justify-content:space-between; }
+ .pl-polished-header .pl-polished-tabs .top-link { flex:1 0 auto; justify-content:center; padding:0 10px; font-size:.78rem; }
+ .pl-polished-header + .workspace-shell .digital-sidebar { top:120px; }
+ .pl-polished-header + .workspace-shell .sidebar-scrim { top:120px; }
+}
+@media(prefers-reduced-motion:reduce) { .pl-polished-header .pl-polished-tabs .top-link { transition:none; } }
+
+/* PromptLife sidebar v2 */
+.digital-sidebar.pl-sidebar-v2 {display:flex;flex-direction:column;gap:16px;padding:18px 14px!important;scrollbar-width:thin;scrollbar-color:#343b59 transparent;}
+.pl-sidebar-v2 .pl-side-heading {display:flex;align-items:center;justify-content:space-between;padding:0 5px;color:#929fbb;font-size:.65rem;letter-spacing:.11em;font-weight:600;}
+.pl-sidebar-v2 .pl-side-collapse {display:grid;place-items:center;width:28px;height:28px;border:1px solid #303650;border-radius:7px;color:#abb7d1;background:transparent;cursor:pointer;}
+.pl-sidebar-v2 .pl-side-create {display:flex;align-items:center;gap:9px;padding:12px 10px;border:1px solid #414b73;border-radius:10px;background:#24234b;color:#fff;font-size:.79rem;font-weight:550;text-align:left;cursor:pointer;}
+.pl-sidebar-v2 .pl-side-create span {flex:1;}.pl-sidebar-v2 .pl-side-create svg {flex-shrink:0;color:#83e3f4;}
+.pl-sidebar-v2 .pl-side-nav {display:flex;flex-direction:column;gap:14px;}
+.pl-sidebar-v2 .pl-side-group {display:grid;gap:3px;}
+.pl-sidebar-v2 .pl-side-group+.pl-side-group {border-top:1px solid #252b41;padding-top:12px;}
+.pl-sidebar-v2 .sidebar-label {padding:0 5px 4px;color:#8593b2;font-weight:600;font-size:.64rem;}
+.digital-sidebar.pl-sidebar-v2 .side-link {gap:9px;min-height:40px;padding:5px 7px;font-size:.82rem;font-weight:500;text-align:left;border:1px solid transparent;text-decoration:none;transition:background .18s,color .18s,border-color .18s;}
+.pl-sidebar-v2 .pl-side-icon {display:grid;place-items:center;width:29px;height:29px;flex-shrink:0;background:#1c2239;border-radius:8px;color:#a0adca;}
+.pl-sidebar-v2 .side-link svg {opacity:1;}
+.digital-sidebar.pl-sidebar-v2 .side-link-active {background:#242945;box-shadow:inset 2px 0 #70d8ed;border-color:#354361;color:white;}
+.pl-sidebar-v2 .side-link-active .pl-side-icon {background:#34445f;color:#83e3f4;}
+.pl-sidebar-v2 .pl-side-upcoming {color:#aeb8d0;font-size:.75rem;border-top:1px solid #252b41;padding:10px 5px 0;}
+.pl-sidebar-v2 .pl-side-upcoming summary {display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none;}.pl-sidebar-v2 .pl-side-upcoming summary::-webkit-details-marker {display:none;}.pl-sidebar-v2 .pl-side-upcoming[open] summary svg {transform:rotate(90deg);}
+.pl-sidebar-v2 .pl-side-upcoming div {display:grid;gap:10px;padding:12px 0 0;color:#929fbb;}.pl-sidebar-v2 .pl-side-upcoming div span {display:flex;align-items:center;gap:9px;}
+.digital-sidebar.pl-sidebar-v2 .pl-side-bottom {margin-top:auto;display:grid;gap:8px;background:transparent;border:0;}
+.pl-sidebar-v2 .pl-side-demo {display:flex;align-items:center;gap:8px;background:#171d35;border:1px solid #303b59;padding:9px;border-radius:11px;text-decoration:none;color:#83e3f4;}
+.pl-sidebar-v2 .pl-side-demo img {width:43px;height:43px;object-fit:contain;flex-shrink:0;}.pl-sidebar-v2 .pl-side-demo span {display:grid;gap:3px;flex:1;}.pl-sidebar-v2 .pl-side-demo strong {font-size:.78rem;font-weight:550;color:#fff;}.pl-sidebar-v2 .pl-side-demo small {font-size:.65rem;color:#aeb8d0;}.pl-sidebar-v2 .pl-side-demo>svg {flex-shrink:0;}
+.pl-sidebar-v2 .pl-side-demo:hover,.pl-sidebar-v2 .pl-side-create:hover,.pl-sidebar-v2 .pl-side-collapse:hover {background:#303855;border-color:#526488;}
+.pl-sidebar-v2 :is(a,button,summary):focus-visible {outline:2px solid #83e3f4;outline-offset:2px;}
+@media(prefers-reduced-motion:reduce) {.pl-sidebar-v2 * {transition:none!important;animation:none!important;}}
+/* Official PromptLife AI wordmark */
+
+.brand-word,
+.brand-word span {
+  font-family: "Space Grotesk", sans-serif !important;
+  font-weight: 700 !important;
+  font-size: 22px;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase;
+  color: #ffffff !important;
+  white-space: nowrap;
+  line-height: 1.2;
+  text-shadow: none;
+  background: none;
+}
+
+@media (max-width: 640px) {
+  .brand-word {
+    font-size: 16px;
+  }
+}
+/* =========================================
+   PROMPTLIFE AI — Global Brand Identity
+   ========================================= */
+
+.brand-word,
+.brand-wordmark,
+.pl-brand-wordmark,
+.promptlife-wordmark {
+  font-family: "Space Grotesk", sans-serif !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.04em !important;
+  white-space: nowrap;
+  line-height: 1.2;
+  text-shadow: none !important;
+  background: none !important;
+  color: inherit;
+  -webkit-text-fill-color: currentColor;
+}
+
+.brand-word *,
+.brand-wordmark *,
+.pl-brand-wordmark *,
+.promptlife-wordmark * {
+  font: inherit !important;
+  color: inherit !important;
+  text-shadow: none !important;
+  background: none !important;
+  -webkit-text-fill-color: currentColor;
+}
+
+.promptlife-wordmark--dark {
+  color: #ffffff !important;
+}
+
+.promptlife-wordmark--light {
+  color: #172c49 !important;
+}
+/* PROMPTLIFE GLOBAL WORDMARK v1 */
+.brand-word, .promptlife-global-wordmark {
+  font-family: "Space Grotesk", Arial, sans-serif !important;
+  font-weight: 700 !important;
+  font-size: 18px !important;
+  letter-spacing: .04em !important;
+  line-height: 1.2 !important;
+  text-transform: uppercase !important;
+  white-space: nowrap;
+  background: none !important;
+  text-shadow: none !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+.brand-word, .aw-brand .promptlife-global-wordmark {
+  color: #fff !important;
+}
+.pl-dashboard-brand .promptlife-global-wordmark,
+.pl-logo .promptlife-global-wordmark,
+.ps-brand .promptlife-global-wordmark {
+  color: #172c49 !important;
+}
+@media (max-width: 640px) {
+  .brand-word, .promptlife-global-wordmark { font-size: 15px !important; }
+}
+/* PromptLife AI — Home navigation tab */
+
+.pl-home-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: #ffffff;
+  background: #20253d;
+  border: 1px solid #363e59;
+  border-radius: 8px;
+  padding: 10px 24px;
+  transition: all 0.2s ease;
+}
+
+.pl-home-tab:hover {
+  background: #2c3350;
+  border-color: #65718d;
+  transform: translateY(-1px);
+}
+
+a:has(> .pl-home-tab) {
+  text-decoration: none !important;
+}

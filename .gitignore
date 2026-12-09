@@ -51,3 +51,23 @@ next-env.d.ts
 .dev.vars
 .dev.vars.*
 !.dev.vars.example
+
+# Local secrets and private runtime data
+.dev.vars*
+.env*
+!.env.example
+!.dev.vars.example
+.wrangler/
+.sites-runtime/
+.vercel/
+node_modules/
+.next/
+dist/
+*.sqlite*
+*.db
+*.pem
+*.key
+*.log
+*.bak
+*.backup
+.DS_Store

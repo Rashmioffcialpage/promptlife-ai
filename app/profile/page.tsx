@@ -1,13 +1,12 @@
 import { requireUser } from "../auth";
-import ProfileForm from "./profile-form";
-
+import { routeForRole } from "@/lib/account-model";
+import { readSocial } from "@/lib/social-profile";
+import SocialProfile from "./social-profile";
+import "./profile.css";
 export const dynamic = "force-dynamic";
-
-export default async function ProfilePage({ searchParams }: { searchParams: Promise<{ start?: string; error?: string; linked?: string }> }) {
-  const user = await requireUser("/profile");
-  const query = await searchParams;
-  return <ProfileForm userId={user.userId} role={user.role} accountRoles={user.roles} profile={JSON.parse(user.profiles)[user.role] ?? {}}
-    onboarding={query.start === "1" && !user.profileComplete} googleLinked={user.googleLinked}
-    initialMessage={query.linked === "1" ? "Google is linked to this PromptLife account." : ""}
-    initialError={query.error ? (query.error === "link-mismatch" ? "Use the Google account with the same email as this PromptLife account." : "Google couldn’t be linked. Please try again.") : ""} />;
+export default async function ProfilePage({searchParams}:{searchParams:Promise<{start?:string}>}) {
+ const user=await requireUser("/profile");
+ const profiles=JSON.parse(user.profiles);
+ const query=await searchParams;
+ return <SocialProfile name={user.fullName} role={user.role} education={profiles[user.role]??{}} social={readSocial(profiles.social)} dashboard={routeForRole(user.role)} onboarding={query.start==="1"&&!user.profileComplete}/>;
 }

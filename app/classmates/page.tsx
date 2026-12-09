@@ -1,0 +1,11 @@
+import { requireUser } from "@/app/auth";
+import { getDb } from "@/db";
+import { accounts } from "@/db/schema";
+import { and, ne, sql, eq } from "drizzle-orm";
+import { readSocial } from "@/lib/social-profile";
+import "../profile/profile.css";
+export const dynamic="force-dynamic";
+export default async function Classmates(){const user=await requireUser("/classmates");const profiles=JSON.parse(user.profiles);const social=readSocial(profiles.social);const university=String(profiles.Student?.university??"").trim().toLowerCase();const course=social.course.trim().toLowerCase();const enabled=user.role==="Student"&&social.discoverable&&!!university&&!!course;
+const people=enabled?await getDb().select({name:accounts.fullName,headline:sql<string>`json_extract(${accounts.profiles}, '$.social.headline')`}).from(accounts).where(and(ne(accounts.id,user.userId),eq(accounts.role,"Student"),sql`json_extract(${accounts.profiles}, '$.social.discoverable') = 1`,sql`lower(trim(json_extract(${accounts.profiles}, '$.Student.university'))) = ${university}`,sql`lower(trim(json_extract(${accounts.profiles}, '$.social.course'))) = ${course}`)).orderBy(accounts.fullName).limit(50):[];
+return <main className="pl-social"><aside className="ps-sidebar"><a className="ps-brand" href="/"><img src="/promptbot.png" alt=""/><span className="promptlife-global-wordmark">PROMPTLIFE AI</span></a><nav><a href="/profile">My profile</a><a href="/classmates" aria-current="page">Find classmates</a></nav></aside><div className="ps-content"><header className="ps-top"><a href="/profile">← My profile</a></header><section className="ps-card ps-section"><h1>Discover classmates</h1><p>Find opted-in students with the same university and course code. These are self-reported details, not verified enrollment.</p>{!enabled?<><p>Enable discovery and enter your university and current course code in your profile.</p><a className="ps-button" href="/profile">Edit profile</a></>:<><p>{profiles.Student.university} · {social.course}</p>{people.length===0?<p>No matching classmates yet.</p>:people.map((person,i)=><article className="ps-person" key={i}><div><h2>{person.name}</h2><p>{person.headline||"Student"}</p></div></article>)}<small>Connection requests and messaging are not available yet.</small></>}</section></div></main>;
+}

@@ -10,7 +10,7 @@ import { digest, issueSession, landing, originMatches } from "@/lib/account-sess
 const email = z.string().trim().email().max(254).transform(value => value.toLowerCase());
 const password = z.string().min(1).max(128);
 const payload = z.discriminatedUnion("mode", [
-  z.object({ mode: z.literal("signin"), email, password, role: roleSchema }),
+  z.object({ mode: z.literal("signin"), email, password }),
   z.object({ mode: z.literal("create"), email, password: password.min(12), confirm: password,
     fullName: z.string().trim().min(1).max(150), role: roleSchema, accepted: z.literal(true) }),
 ]);

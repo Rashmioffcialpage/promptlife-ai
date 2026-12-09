@@ -140,14 +140,27 @@ function scoreStudentInput(text:string,answers:Record<string,string>,hasReferenc
 
 function Brand() {
   return <span className="flex items-center gap-3">
-    <span className="robot-mark" aria-hidden="true"><img src="/student-help-mascot-auth.webp" alt=""/></span>
-    <span className="brand-word">prompt<span>life</span></span>
+    <span className="robot-mark" aria-hidden="true"><img src="/promptbot.png" alt=""/></span>
+    <span className="brand-word">PROMPTLIFE AI</span>
   </span>;
 }
 
 export default function Home({ account, userId }: { account: React.ReactNode; userId: string }) {
   const [sidebarOpen,setSidebarOpen]=useState(true);
   const [selected,setSelected]=useState<Journey|null>(null);
+  const [navSection,setNavSection]=useState<"create"|"library">("create");
+  const [libraryPending,setLibraryPending]=useState(false);
+  useEffect(()=>{
+    if (libraryPending && !selected) {
+      document.getElementById("resources")?.scrollIntoView({behavior:"smooth"});
+      setLibraryPending(false);
+    }
+  },[libraryPending,selected]);
+  function openLibrary(){
+    setNavSection("library");
+    if (selected) setSelected(null);
+    setLibraryPending(true);
+  }
   const [values,setValues]=useState<Record<string,string>>({});
   const [result,setResult]=useState<Result|null>(null);
   const [editablePrompt,setEditablePrompt]=useState("");
@@ -318,7 +331,7 @@ export default function Home({ account, userId }: { account: React.ReactNode; us
   const flowStage=directPrompts.length>0?3:situation.trim()?1:0;
 
   return <main className="min-h-screen bg-background text-foreground">
-    <header className="app-header">
+    <header className="app-header pl-polished-header">
       <div className="topbar-inner mx-auto flex h-[72px] max-w-[1440px] items-center justify-between px-5 lg:px-8">
         <button
           onClick={()=>setSidebarOpen(open=>!open)}
@@ -327,14 +340,13 @@ export default function Home({ account, userId }: { account: React.ReactNode; us
           aria-controls="promptlife-sidebar"
           className="brand-toggle"
         ><Brand/><span className="brand-tooltip" role="tooltip">Let’s turn your thought into a great prompt.</span></button>
-        <nav className="topbar-nav hidden items-center gap-1 lg:flex" aria-label="Primary navigation">
-          <button onClick={goHome} className="top-link top-link-active">Create</button>
-          <a href="/demo" className="top-link demo-link">Demo</a>
-          <button onClick={()=>document.getElementById("resources")?.scrollIntoView({behavior:"smooth"})} className="top-link">Prompt library</button>
-          <button onClick={()=>document.getElementById("recent")?.scrollIntoView({behavior:"smooth"})} className="top-link">My work</button>
+        <nav className="topbar-nav pl-polished-tabs" aria-label="Primary navigation">
+          <a href="/account" className="top-link">Workspace</a>
+          <button type="button" onClick={()=>{setNavSection("create");goHome();window.scrollTo({top:0,behavior:"smooth"});}} className={"top-link"+(navSection==="create"?" top-link-active":"")} aria-current={navSection==="create"?"page":undefined}>Create</button>
+          <button type="button" onClick={openLibrary} className={"top-link"+(navSection==="library"?" top-link-active":"")} aria-current={navSection==="library"?"location":undefined}>Library</button>
+          <a href="/classmates" className="top-link">Community</a>
         </nav>
         <div className="flex items-center gap-2">
-          <Badge className="privacy-chip hidden rounded-full px-3 py-1.5 sm:inline-flex"><ShieldCheck size={13}/> Local-first privacy</Badge>
           {account}
         </div>
       </div>
@@ -343,19 +355,33 @@ export default function Home({ account, userId }: { account: React.ReactNode; us
 
     {!selected ? <div className={"workspace-shell mx-auto grid max-w-[1440px] "+(sidebarOpen?"sidebar-is-open":"sidebar-is-closed")}>
       {sidebarOpen&&<button className="sidebar-scrim lg:hidden" aria-label="Close navigation sidebar" onClick={()=>setSidebarOpen(false)}/>}
-      {sidebarOpen&&<aside id="promptlife-sidebar" className="digital-sidebar min-h-[calc(100vh-72px)] border-r border-border px-5 py-7">
-        <p className="sidebar-label px-2">Workspace</p>
-        <nav className="mt-2 space-y-1" aria-label="Workspace navigation">
-          <button className="side-link side-link-active"><LayoutGrid size={18}/>Discover</button>
-          <a href="/assignments" className="side-link"><FileText size={18} aria-hidden="true"/>Assignments</a>
-          <a href="/demo" className="side-link demo-side-link"><Play size={17}/>Live product demo<span>New</span></a>
-          <button onClick={()=>document.getElementById("resources")?.scrollIntoView({behavior:"smooth"})} className="side-link"><Library size={18}/>Prompt library</button>
-          <button onClick={()=>document.getElementById("recent")?.scrollIntoView({behavior:"smooth"})} className="side-link"><History size={18}/>Recent work</button>
+      {sidebarOpen&&<aside id="promptlife-sidebar" className="digital-sidebar pl-sidebar-v2" aria-label="Workspace sidebar">
+        <div className="pl-side-heading"><span>YOUR WORKSPACE</span><button type="button" className="pl-side-collapse" onClick={()=>setSidebarOpen(false)} aria-label="Collapse sidebar" title="Collapse sidebar"><ArrowLeft size={16}/></button></div>
+        <button type="button" className="pl-side-create" onClick={()=>{setNavSection("create");goHome();document.getElementById("create")?.scrollIntoView({behavior:"smooth"});if(window.innerWidth<1024)setSidebarOpen(false);}}><Sparkles size={18}/><span>Create new prompt</span><ArrowRight size={15}/></button>
+        <nav className="pl-side-nav" aria-label="Workspace navigation">
+          <div className="pl-side-group"><p className="sidebar-label">Workspace</p>
+            <a href="/account" className="side-link"><span className="pl-side-icon"><LayoutGrid size={17}/></span>Overview</a>
+            <button type="button" className={"side-link"+(navSection==="create"?" side-link-active":"")} aria-current={navSection==="create"?"page":undefined} onClick={()=>{setNavSection("create");goHome();window.scrollTo({top:0,behavior:"smooth"});if(window.innerWidth<1024)setSidebarOpen(false);}}><span className="pl-side-icon"><Search size={17}/></span>Discover</button>
+            <a href="/assignments" className="side-link"><span className="pl-side-icon"><FileText size={17}/></span>Assignments</a>
+            <a href="/account#workspaces" className="side-link"><span className="pl-side-icon"><GraduationCap size={17}/></span>My Courses</a>
+          </div>
+          <div className="pl-side-group"><p className="sidebar-label">Learning tools</p>
+            <button type="button" className={"side-link"+(navSection==="library"?" side-link-active":"")} aria-current={navSection==="library"?"location":undefined} onClick={()=>{openLibrary();if(window.innerWidth<1024)setSidebarOpen(false);}}><span className="pl-side-icon"><Library size={17}/></span>Prompt Library</button>
+            <a href="/account#recent-prompts" className="side-link"><span className="pl-side-icon"><Bookmark size={17}/></span>Saved Prompts</a>
+            <button type="button" className="side-link" onClick={()=>{const recent=document.getElementById("recent");if(recent){recent.scrollIntoView({behavior:"smooth"});if(window.innerWidth<1024)setSidebarOpen(false);}else{window.location.href="/account#recent-prompts";}}}><span className="pl-side-icon"><History size={17}/></span>Recent Work</button>
+          </div>
+          <div className="pl-side-group"><p className="sidebar-label">Community</p>
+            <a href="/classmates" className="side-link"><span className="pl-side-icon"><MessageCircle size={17}/></span>Campus Connect</a>
+          </div>
+          <details className="pl-side-upcoming"><summary>Coming next <ChevronRight size={14}/></summary><div><span><CalendarDays size={16}/>My Planner</span><span><BookOpen size={16}/>Study Lab</span><span><GraduationCap size={16}/>Study Groups</span><span><MessageCircle size={16}/>Messages</span></div></details>
         </nav>
+        <div className="pl-side-bottom"><a href="/demo" className="pl-side-demo"><img src="/promptbot.png" alt="" width={48} height={48}/><span><strong>Meet PromptBot</strong><small>Watch the 1-minute demo</small></span><Play size={16}/></a>
+          <a href="/settings" className="side-link pl-side-settings"><span className="pl-side-icon"><UserRound size={17}/></span>Account settings</a>
+        </div>
       </aside>}
 
       <section className="workspace-canvas min-w-0 px-5 pb-16 pt-8 sm:px-8 lg:px-10 lg:pt-10">
-        <div className="welcome-row"><div className="welcome-copy"><div className="hero-pill"><Sparkles size={14}/> Your AI prompt study buddy</div><h1 className="mt-3 max-w-2xl text-3xl font-medium leading-tight tracking-[-0.045em] sm:text-5xl">{greeting}</h1><p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground">Bring the messy question. PromptBot turns it into a clear, ready-to-use prompt for ChatGPT, Gemini, Claude, and more.</p><div className="hero-trust"><span>✦ Learn, don’t shortcut</span><span>✦ Copy or open instantly</span><span>✦ You stay in control</span></div></div><div className="promptbot-intro" aria-label="PromptBot, your prompt study buddy"><img src="/student-help-mascot-display.webp" width={720} height={720} decoding="async" alt="PromptLife study helper with a book and an Imagine! speech cloud"/></div></div>
+        <div className="welcome-row"><div className="welcome-copy"><div className="hero-pill"><Sparkles size={14}/> Your AI prompt study buddy</div><h1 className="mt-3 max-w-2xl text-3xl font-medium leading-tight tracking-[-0.045em] sm:text-5xl">{greeting}</h1><p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground">Bring the messy question. PromptBot turns it into a clear, ready-to-use prompt for ChatGPT, Gemini, Claude, and more.</p></div><div className="promptbot-intro" aria-label="PromptBot, your prompt study buddy"><img src="/promptbot.png" width={720} height={720} decoding="async" alt="PromptLife study helper with a book and an Imagine! speech cloud"/></div></div>
 
         <section className="flow-map mt-5" aria-label="Three phases to create and use a prompt">
           <div className={"flow-step "+(flowStage>=0?"flow-step-active":"")}><span>1</span><div><b>Describe</b><small>Tell PromptBot what is happening</small></div></div>

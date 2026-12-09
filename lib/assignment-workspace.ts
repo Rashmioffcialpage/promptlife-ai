@@ -5,6 +5,7 @@ export const permissions = ["Not confirmed", "Allowed", "Allowed with limits", "
 export const helpOptions = ["Understand the instructions", "Organize my time", "Plan research", "Verify sources", "Document AI use"] as const;
 
 export const assignmentBrief = z.object({
+  priority: z.enum(["Low", "Medium", "High"]).optional(),
   title: z.string().trim().min(1).max(140),
   course: z.string().trim().min(1).max(100),
   due: z.string().date(),

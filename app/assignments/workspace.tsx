@@ -1,5 +1,6 @@
 "use client";
 
+import "./phase-one.css";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { CalendarDays, ClipboardList, FilePlus, Plus } from "lucide-react";
 import { z } from "zod";
@@ -54,6 +55,14 @@ export default function AssignmentWorkspace({ userId }: { userId: string }) {
   const [items, setItems] = useState<Assignment[]>([]);
   const [view, setView] = useState<"dashboard" | "new" | "detail">("dashboard");
   const [draft, setDraft] = useState<Brief>(emptyBrief);
+  const [editing, setEditing] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+  const [course, setCourse] = useState("");
+  const [filter, setFilter] = useState("all");
+  const [sort, setSort] = useState("due");
+  const [legacy, setLegacy] = useState<Assignment[]>([]);
+  const [busy, setBusy] = useState(false);
+  const lock = useRef(false);
   const [selected, setSelected] = useState("");
   const [instructor, setInstructor] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
@@ -65,13 +74,13 @@ export default function AssignmentWorkspace({ userId }: { userId: string }) {
 
   useEffect(() => {
     let active = true;
-    queueMicrotask(() => {
+    queueMicrotask(async () => {
       if (!active) return;
       try {
         const saved = localStorage.getItem(key);
-        if (saved) setItems(z.array(assignmentEntry).parse(JSON.parse(saved)));
+        if (saved) setLegacy(z.array(assignmentEntry).parse(JSON.parse(saved)));
       } catch {
-        setStorageBlocked(true);
+        setError("Earlier browser work could not be read; it has not been changed.");
       }
       let templateHash = window.location.hash;
       try {
@@ -91,7 +100,14 @@ export default function AssignmentWorkspace({ userId }: { userId: string }) {
         }
         window.history.replaceState(window.history.state, "", location.pathname + location.search);
       }
-      setReady(true);
+      try {
+        const response = await fetch("/api/assignments/manage", { cache: "no-store" });
+        if (!response.ok) throw new Error("Account assignments could not be loaded. Verify the database migration and reload.");
+        const data = z.object({ items: z.array(assignmentEntry) }).parse(await response.json());
+        if (active) setItems(data.items);
+      } catch (failure) {
+        if (active) { setStorageBlocked(true); setError(failure instanceof Error ? failure.message : "Could not load assignments."); }
+      } finally { if (active) setReady(true); }
     });
     return () => { active = false; };
   }, [key]);
@@ -103,74 +119,79 @@ export default function AssignmentWorkspace({ userId }: { userId: string }) {
     requestAnimationFrame(() => heading.current?.focus());
   }
 
-  function save(next: Assignment[]) {
-    if (storageBlocked) return false;
+  async function mutate(action: "create" | "update" | "delete" | "import", entry: Assignment) {
+    if (storageBlocked || lock.current || !ready) return false;
+    lock.current = true; setBusy(true); setError("");
     try {
-      localStorage.setItem(key, JSON.stringify(next));
-      setItems(next);
+      const response = await fetch("/api/assignments/manage", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(action === "delete" ? { action, id: entry.id } : { action, item: entry }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not save assignment.");
+      if (action === "import") {
+        const result = await fetch("/api/assignments/manage", { cache: "no-store" });
+        if (!result.ok) throw new Error("Imported; reload to see your assignment.");
+        setItems(z.object({items:z.array(assignmentEntry)}).parse(await result.json()).items);
+      } else setItems(old => action === "delete" ? old.filter(x => x.id !== entry.id) : action === "update" ? old.map(x => x.id === entry.id ? entry : x) : [entry,...old]);
       return true;
-    } catch {
-      setError("This browser couldn’t save changes. Your previous saved work is still available.");
-      return false;
-    }
+    } catch (failure) { setError(failure instanceof Error ? failure.message : "Could not save assignment."); return false; }
+    finally { lock.current = false; setBusy(false); }
   }
 
-  function start() {
-    setDraft({ ...emptyBrief, help: [] });
-    setInstructor(null);
-    go("new");
+  function start() { setEditing(null); setDraft({ ...emptyBrief, priority: "Medium", help: [] }); setInstructor(null); go("new"); }
+  async function add(brief: Brief) {
+    const previous = items.find(x => x.id === editing);
+    const generated = createAssignment(brief, instructor);
+    const entry = previous ? { ...previous, brief, plan: generated.plan, completed: generated.plan.steps.map((step,i) => previous.completed.some(j => previous.plan.steps[j] === step) ? i : -1).filter(i => i >= 0) } : generated;
+    if (!await mutate(previous ? "update" : "create", entry)) return;
+    setEditing(null); setSelected(entry.id); go("detail"); setMessage(previous ? "Assignment updated." : "Assignment plan ready. Your AI Use Record was created.");
   }
-
-  function add(brief: Brief) {
-    const entry = createAssignment(brief, instructor);
-    if (!save([entry, ...items])) return;
-    setSelected(entry.id);
-    go("detail");
-    setMessage("Assignment plan ready. Your AI Use Record was created.");
-  }
-
-  function update(next: Assignment) {
-    return save(items.map(entry => entry.id === next.id ? next : entry));
-  }
+  function update(next: Assignment) { return mutate("update", next); }
+  const today = new Date();
+  const day = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}-${String(today.getDate()).padStart(2,"0")}`;
+  const status = (x: Assignment) => progress(x) === 100 ? "completed" : x.brief.due < day ? "overdue" : progress(x) > 0 ? "in progress" : "upcoming";
+  const visible = items.filter(x => (!course || x.brief.course === course) && (filter === "all" || status(x) === filter) && `${x.brief.title} ${x.brief.course}`.toLowerCase().includes(search.toLowerCase())).sort((a,b) => sort === "priority" ? (["Low","Medium","High"].indexOf(b.brief.priority ?? "Medium") - ["Low","Medium","High"].indexOf(a.brief.priority ?? "Medium")) || a.brief.due.localeCompare(b.brief.due) : a.brief.due.localeCompare(b.brief.due));
 
   return <main className="aw-page">
     <div className="aw-wrap">
       <header className="aw-header">
-        <a href="/" className="aw-brand"><img src="/student-help-mascot-auth.webp" width={36} height={36} alt=""/>PromptLife <span>AI</span></a>
-        <a href="/" className="aw-home">Back to PromptLife</a>
+        <a href="/" className="aw-brand"><img src="/promptbot.png" width={36} height={36} alt=""/><span className="promptlife-global-wordmark">PROMPTLIFE AI</span></a>
+        <a href="/" className="aw-home"><span className="pl-home-tab">HOME</span></a>
       </header>
       <div className="aw-hero">
         <div><h1>Assignment Workspace</h1><p>Turn your instructions into a work plan and keep a record of the help you use.</p></div>
-        <button className="aw-button aw-primary" onClick={start} disabled={!ready || storageBlocked || view === "new"}><Plus size={18} aria-hidden="true"/>New Assignment</button>
+        <button className="aw-button aw-primary" onClick={start} disabled={!ready || storageBlocked || busy || view === "new"}><Plus size={18} aria-hidden="true"/>New Assignment</button>
       </div>
-      <p className="aw-local">Assignments are saved in this browser.</p>
+      <p className="aw-local">Assignments are saved to your account.</p>
       {view !== "dashboard" && <button className="aw-back" onClick={() => go("dashboard")}>Back to assignments</button>}
-      {storageBlocked && <p className="aw-notice aw-error" role="alert">Saved assignments couldn’t be read. Saving is paused to protect existing browser data.</p>}
+      {storageBlocked && <p className="aw-notice aw-error" role="alert">Account assignments are unavailable. Saving is paused to protect your work.</p>}
       {message && <p className="aw-notice" role="status">{message}</p>}
       {error && <p className="aw-notice aw-error" role="alert">{error}</p>}
 
       {view === "dashboard" && <section className="aw-panel" aria-labelledby="aw-heading">
         <h2 id="aw-heading" tabIndex={-1} ref={heading}>Your assignments</h2>
+        <div className="aw-stats">{["all","in progress","upcoming","overdue","completed"].map(value => <button type="button" className={`aw-stat ${filter === value ? "aw-stat-active" : ""}`} key={value} onClick={() => setFilter(value)}><strong>{value === "all" ? items.length : items.filter(x => status(x) === value).length}</strong><span>{value === "all" ? "Total" : value}</span></button>)}</div>
+        <div className="aw-filters"><Field name="Search"><input placeholder="Search assignments" value={search} onChange={e => setSearch(e.target.value)}/></Field><Field name="Course"><select value={course} onChange={e => setCourse(e.target.value)}><option value="">All courses</option>{Array.from(new Set(items.map(x=>x.brief.course))).sort().map(x=><option key={x}>{x}</option>)}</select></Field><Field name="Sort by"><select value={sort} onChange={e=>setSort(e.target.value)}><option value="due">Deadline</option><option value="priority">Priority</option></select></Field></div>
+        {legacy.filter(x=>!items.some(y=>y.id===x.id)).length > 0 && <details className="aw-notice"><summary>Import earlier browser assignments</summary><p>Your browser copy is not deleted. Import only the assignments you want to keep.</p>{legacy.filter(x=>!items.some(y=>y.id===x.id)).map(x=><div key={x.id} className="aw-actions"><span>{x.brief.title}</span><button className="aw-button" disabled={busy || !ready || storageBlocked} onClick={()=>void mutate("import",x)}>Import</button></div>)}</details>}
         {!ready ? <p>Loading saved assignments…</p> : storageBlocked ? null : items.length ? <ul className="aw-list">
-          {items.map(entry => <li key={entry.id} className="aw-assignment">
+          {visible.length === 0 && <li>No assignments match these filters.</li>}{visible.map(entry => <li key={entry.id} className="aw-assignment">
             <div className="aw-assignment-top">
               <div><h3>{entry.brief.title}</h3><p>{entry.brief.course}</p></div>
               <button className="aw-button" onClick={() => { setSelected(entry.id); go("detail"); }} aria-label={`Open ${entry.brief.title}`}>Open</button>
             </div>
-            <div className="aw-meta"><span><CalendarDays size={16} aria-hidden="true"/> {dueLabel(entry.brief.due)}</span><span className="aw-pill">AI use: {entry.brief.permission}</span>{entry.instructor && <span className="aw-pill aw-approved">Professor-approved template</span>}</div>
+            <div className="aw-meta"><span><CalendarDays size={16} aria-hidden="true"/> {dueLabel(entry.brief.due)}</span><span className="aw-pill">{entry.brief.priority ?? "Medium"} priority</span><span className="aw-pill">{status(entry)}</span><span className="aw-pill">AI use: {entry.brief.permission}</span>{entry.instructor && <span className="aw-pill aw-approved">Professor-approved template</span>}</div>
+            <div className="aw-actions"><button className="aw-button" disabled={busy} onClick={()=>{setEditing(entry.id);setDraft(entry.brief);setInstructor(entry.instructor);go("new");}}>Edit</button><button className="aw-button" disabled={busy} onClick={()=>{const duplicate=createAssignment({...entry.brief,title: `${entry.brief.title.slice(0,133)} (copy)`},entry.instructor);void mutate("create",duplicate);}}>Duplicate</button><button className="aw-button" disabled={busy} onClick={()=>{if(window.confirm("Delete this assignment from your account?")) void mutate("delete",entry);}}>Delete</button></div>
             <label className="aw-progress">Progress · {progress(entry)}%<progress max={100} value={progress(entry)} /></label>
           </li>)}
         </ul> : <div className="aw-empty">
           <ClipboardList size={30} aria-hidden="true"/><h3>No assignments yet</h3>
           <p>Add your own instructions or try a fictional first-year writing assignment inspired by common campus coursework.</p>
-          <div className="aw-actions"><button className="aw-button aw-primary" onClick={start}>Add an assignment</button><button className="aw-button" onClick={() => { setDraft(sampleAssignment()); setInstructor(null); go("new"); }}>Try sample assignment</button></div>
+          <div className="aw-actions"><button className="aw-button aw-primary" onClick={start}>Add an assignment</button><button className="aw-button" onClick={() => { setEditing(null); setDraft(sampleAssignment()); setInstructor(null); go("new"); }}>Try sample assignment</button></div>
         </div>}
       </section>}
 
       {view === "new" && <section className="aw-panel" aria-labelledby="aw-heading">
-        <h2 id="aw-heading" tabIndex={-1} ref={heading}>{instructor ? "Use instructor template" : "New Assignment"}</h2>
+        <h2 id="aw-heading" tabIndex={-1} ref={heading}>{editing ? "Edit assignment" : instructor ? "Use instructor template" : "New Assignment"}</h2>
         {instructor && <div className="aw-notice"><span className="aw-pill aw-approved">Professor-approved template</span><p>Shared as approved by {instructor}. The sender’s identity is unverified.</p></div>}
-        <BriefForm storageBlocked={storageBlocked} draft={draft} setDraft={setDraft} instructor={instructor} onCreate={add} />
+        <BriefForm storageBlocked={storageBlocked || busy} draft={draft} setDraft={setDraft} instructor={instructor} onCreate={add} />
       </section>}
 
       {view === "detail" && item && <>
@@ -184,7 +205,7 @@ export default function AssignmentWorkspace({ userId }: { userId: string }) {
           <fieldset className="aw-work-plan">
             <legend>Step-by-step work plan</legend>
             <label className="aw-progress">Progress · {progress(item)}%<progress max={100} value={progress(item)} /></label>
-            <ol>{item.plan.steps.map((step, index) => <li key={step}><label className="aw-check"><input type="checkbox" checked={item.completed.includes(index)} onChange={event => update({ ...item, completed: event.target.checked ? [...item.completed, index] : item.completed.filter(value => value !== index) })}/><span>{step}</span></label></li>)}</ol>
+            <ol>{item.plan.steps.map((step, index) => <li key={step}><label className="aw-check"><input type="checkbox" disabled={busy} checked={item.completed.includes(index)} onChange={event => update({ ...item, completed: event.target.checked ? [...item.completed, index] : item.completed.filter(value => value !== index) })}/><span>{step}</span></label></li>)}</ol>
           </fieldset>
           <div className="aw-columns">
             <ListSection title="Suggested research questions" items={item.plan.research}/>
@@ -193,8 +214,8 @@ export default function AssignmentWorkspace({ userId }: { userId: string }) {
             <ListSection title="Responsible AI-use checklist" items={item.plan.useChecks}/>
           </div>
         </section>
-        <RecordPanel key={item.id} item={item} onSave={record => {
-          const saved = update({ ...item, record });
+        <RecordPanel key={item.id} item={item} onSave={async record => {
+          const saved = await update({ ...item, record });
           if (saved) setMessage("AI Use Record saved.");
           return saved;
         }}/>
@@ -277,6 +298,7 @@ function BriefForm({ draft, setDraft, instructor, onCreate, storageBlocked }: {
         <Field name="Assignment title"><input required maxLength={140} value={draft.title} onChange={event => patch({ title: event.target.value })}/></Field>
         <Field name="Course name"><input required maxLength={100} value={draft.course} onChange={event => patch({ course: event.target.value })}/></Field>
         <Field name="Due date"><input required type="date" value={draft.due} onChange={event => patch({ due: event.target.value })}/></Field>
+        <Field name="Priority"><select value={draft.priority ?? "Medium"} onChange={event => patch({priority: event.target.value as Brief["priority"]})}>{["Low","Medium","High"].map(x=><option key={x}>{x}</option>)}</select></Field>
         <Field name="Assignment type"><select value={draft.type} onChange={event => patch({ type: event.target.value as Brief["type"] })}>{types.map(type => <option key={type}>{type}</option>)}</select></Field>
       </div>
       <Field name="Assignment instructions"><textarea required rows={6} maxLength={16000} value={draft.instructions} onChange={event => patch({ instructions: event.target.value })}/></Field>
@@ -316,7 +338,7 @@ function BriefForm({ draft, setDraft, instructor, onCreate, storageBlocked }: {
   </form>;
 }
 
-function RecordPanel({ item, onSave }: { item: Assignment; onSave: (record: UseRecord) => boolean }) {
+function RecordPanel({ item, onSave }: { item: Assignment; onSave: (record: UseRecord) => Promise<boolean> }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(item.record);
   const [message, setMessage] = useState("");
@@ -341,9 +363,9 @@ function RecordPanel({ item, onSave }: { item: Assignment; onSave: (record: UseR
     <p className="aw-muted"><time dateTime={item.record.time}>{timeFormat.format(new Date(item.record.time))}</time></p>
     {message && <p className="aw-notice" role="status">{message}</p>}
     {error && <p className="aw-notice aw-error" role="alert">{error}</p>}
-    {editing ? <form className="aw-form" onSubmit={event => {
+    {editing ? <form className="aw-form" onSubmit={async event => {
       event.preventDefault();
-      if (onSave(draft)) { setEditing(false); setMessage(""); }
+      if (await onSave(draft)) { setEditing(false); setMessage(""); }
     }}>
       {Object.entries(recordFields).map(([key, label]) => {
         const field = key as keyof typeof recordFields;
