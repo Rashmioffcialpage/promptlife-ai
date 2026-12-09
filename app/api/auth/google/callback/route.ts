@@ -32,13 +32,40 @@ export async function GET(request: NextRequest) {
       const legacyOwner = "google:" + profile.subject;
       const ownerIsLinked = exists(db.select({ id: accounts.id }).from(accounts)
         .where(and(eq(accounts.id, user.userId), eq(accounts.googleSubject, profile.subject))));
-      const [rows] = await db.batch([
-        db.update(accounts).set({ googleSubject: profile.subject })
-          .where(and(eq(accounts.id, user.userId), isNull(accounts.googleSubject))).returning({ id: accounts.id }),
-        db.update(promptHistory).set({ userId: user.userId }).where(and(eq(promptHistory.userId, legacyOwner), ownerIsLinked)),
-        db.update(courseWorkspaces).set({ userId: user.userId }).where(and(eq(courseWorkspaces.userId, legacyOwner), ownerIsLinked)),
-        db.update(documentUploads).set({ userId: user.userId }).where(and(eq(documentUploads.userId, legacyOwner), ownerIsLinked)),
-      ]);
+      const rows = await db.transaction(async (tx) => {
+        const linked = await tx.update(accounts)
+          .set({ googleSubject: profile.subject })
+          .where(and(
+            eq(accounts.id, user.userId),
+            isNull(accounts.googleSubject)
+          ))
+          .returning({ id: accounts.id });
+
+        if (linked.length) {
+          await tx.update(promptHistory)
+            .set({ userId: user.userId })
+            .where(and(
+              eq(promptHistory.userId, legacyOwner),
+              ownerIsLinked
+            ));
+
+          await tx.update(courseWorkspaces)
+            .set({ userId: user.userId })
+            .where(and(
+              eq(courseWorkspaces.userId, legacyOwner),
+              ownerIsLinked
+            ));
+
+          await tx.update(documentUploads)
+            .set({ userId: user.userId })
+            .where(and(
+              eq(documentUploads.userId, legacyOwner),
+              ownerIsLinked
+            ));
+        }
+
+        return linked;
+      });
       return rows.length ? finish("/profile?linked=1") : fail("link-mismatch");
     }
     if (known) return await issueSession(request, finish(landing(known)), known.id);
@@ -53,22 +80,10 @@ export async function GET(request: NextRequest) {
     if (!account) return fail("link-required");
     return await issueSession(request, finish(landing(account)), account.id);
   } catch (error) {
-  console.error(
-    "[Google OAuth] Callback failed:",
-    error instanceof Error
-      ? error.name
-      : "Unknown error"
-  );
-
-  if (!response.ok) {
-  const details = await response.json().catch(() => ({}));
-
-  console.error("[Google OAuth] Token exchange failed", {
-    status: response.status,
-    error: details.error ?? "unknown",
-  });
-
-  throw new Error("Google token exchange failed");
-}
-}
+    console.error(
+      "[Google OAuth] Callback failed:",
+      error instanceof Error ? error.name : "Unknown error"
+    );
+    return fail("failed");
+  }
 }

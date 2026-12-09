@@ -125,7 +125,7 @@ export default function AssignmentWorkspace({ userId }: { userId: string }) {
     try {
       const response = await fetch("/api/assignments/manage", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(action === "delete" ? { action, id: entry.id } : { action, item: entry }) });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Could not save assignment.");
+      if (!response.ok) throw new Error((data as { error?: string }).error || "Could not save assignment.");
       if (action === "import") {
         const result = await fetch("/api/assignments/manage", { cache: "no-store" });
         if (!result.ok) throw new Error("Imported; reload to see your assignment.");
