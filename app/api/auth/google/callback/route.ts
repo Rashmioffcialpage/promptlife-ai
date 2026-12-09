@@ -52,7 +52,23 @@ export async function GET(request: NextRequest) {
     }).onConflictDoNothing().returning();
     if (!account) return fail("link-required");
     return await issueSession(request, finish(landing(account)), account.id);
-  } catch {
-    return fail("failed");
-  }
+  } catch (error) {
+  console.error(
+    "[Google OAuth] Callback failed:",
+    error instanceof Error
+      ? error.name
+      : "Unknown error"
+  );
+
+  if (!response.ok) {
+  const details = await response.json().catch(() => ({}));
+
+  console.error("[Google OAuth] Token exchange failed", {
+    status: response.status,
+    error: details.error ?? "unknown",
+  });
+
+  throw new Error("Google token exchange failed");
+}
+}
 }

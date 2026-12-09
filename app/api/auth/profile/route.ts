@@ -33,7 +33,7 @@ export async function POST(request: Request) {
     if (details.graduation && !z.string().date().safeParse(details.graduation).success) return fail("Enter a valid graduation date.");
     if (details.orcid && !/^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/i.test(details.orcid)) return fail("Enter an ORCID in the format 0000-0000-0000-000X.");
     const profiles = JSON.parse(account.profiles);
-    values = { profiles: JSON.stringify({ ...profiles, [account.role]: details }), profileComplete: true };
+    values = { profiles: JSON.stringify({ ...profiles, [account.role]: { ...profiles[account.role], ...details } }), profileComplete: true };
   } else {
     values = { profileComplete: true };
   }

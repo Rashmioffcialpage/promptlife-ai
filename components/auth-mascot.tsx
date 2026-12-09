@@ -24,8 +24,8 @@ export function AuthMascot() {
     <span className="auth-mascot-shadow" aria-hidden="true" />
     <div className="auth-mascot-tilt">
       <picture className="auth-mascot-float">
-        <source srcSet="/student-help-mascot-auth.webp" type="image/webp" />
-        <img src="/student-help-mascot-3d.png" alt="PromptLife study helper with an Imagine! speech cloud" width={1254} height={1254} loading="lazy" decoding="async" />
+        <source srcSet="/promptbot.png" type="image/png" />
+        <img src="/promptbot.png" alt="PromptLife study helper with an Imagine! speech cloud" width={1254} height={1254} loading="lazy" decoding="async" />
       </picture>
     </div>
   </div>;
