@@ -2,17 +2,17 @@
 
 **Responsible prompt literacy for student success**
 
-PromptLife AI helps students turn everyday questions about assignments, studying, research, and career preparation into clear prompts. Students describe what they’re working on, answer focused follow-up questions, and review the resulting prompt before using it with an AI assistant.
+PromptLife AI is an academic productivity platform designed to help students, professors, and researchers create effective prompts, organize academic work, and use artificial intelligence responsibly.
 
-**[Open the live app](https://promptlife-ai.rashmithimmaraju14.chatgpt.site/)** · **[Watch the product walkthrough](https://promptlife-ai.rashmithimmaraju14.chatgpt.site/demo)** · **[View the LIU AI Innovation Challenge pitch deck](https://docs.google.com/presentation/d/1OJazDUWPdDqVck50dmsfBNa6lpzPhlR0w-J1V7KcBKw/edit?usp=drivesdk)**
-## How it works
+The platform helps users turn everyday questions about assignments, studying, research, and career preparation into structured, context-aware prompts.
 
-1. **Describe the situation.** Explain what you’re working on in your own words.
-2. **Add missing context.** Answer focused questions about your goal, deadline, requirements, or preferred output.
-3. **Review the prompt.** Edit it, listen to it, or copy it before continuing in ChatGPT, Gemini, Claude, Perplexity, or Copilot.
-4. **Verify the response.** Check claims and citations against original sources and follow your course’s AI-use policy.
+**[Live Website](https://promptlife-ai.vercel.app/)** · **[Product Walkthrough](https://promptlife-ai.vercel.app/demo)** · **[LIU AI Innovation Challenge Pitch Deck](https://docs.google.com/presentation/d/1OJazDUWPdDqVck50dmsfBNa6lpzPhlR0w-J1V7KcBKw/edit?usp=drivesdk)**
 
-PromptLife uses rule-based logic to assemble prompts. The current prompt builder requires no AI API key. The external assistant generates a response after you submit the prompt there.
+---
+
+## Overview
+
+PromptLife AI bridges the gap between academic learning and effective AI usage. Instead of providing direct answers, the platform guides users through a structured process to create better prompts while encouraging independent thinking, academic integrity, and responsible AI adoption.
 
 <details>
 <summary>View the PromptLife AI project flyer</summary>
@@ -21,121 +21,212 @@ PromptLife uses rule-based logic to assemble prompts. The current prompt builder
 
 </details>
 
+## How It Works
+
+1. **Describe the situation.** Explain what you are working on in your own words.
+2. **Add missing context.** Answer focused questions about your goals, requirements, deadlines, and preferred output.
+3. **Review the prompt.** Edit, listen to, or copy the structured prompt.
+4. **Choose an AI assistant.** Continue with ChatGPT, Gemini, Claude, Perplexity, or Copilot.
+5. **Verify the response.** Review claims, validate sources, and follow your institution's AI-use policies.
+
+The current prompt builder uses rule-based logic and does not require an external AI API key.
+
 ## Features
 
-| Area | What you can do |
+| Feature | Description |
 | --- | --- |
-| Prompt builder | Answer follow-up questions and review a recommended prompt before using it. |
-| Assignment workspace | Record the course’s AI-use rules, plan your work, and keep a record of how you used AI. |
-| Dashboard and history | Revisit recent prompts, save favorites, and track progress. |
-| Workspaces and uploads | Organize course, research, and career work. Upload PDF, DOCX, TXT, Markdown, and CSV files. |
-| Language and accessibility | Generate prompts in English, Spanish, French, or Hindi. Use simple-language mode or listen with browser text-to-speech. |
-| Responsible use | Review verification reminders and check your work against assignment requirements. |
+| Guided Prompt Builder | Create structured prompts through focused follow-up questions. |
+| Academic Dashboard | Manage academic activities and review saved work. |
+| Assignment Workspace | Organize assignments, requirements, and responsible AI usage. |
+| Course Workspaces | Manage coursework, research, and career preparation. |
+| Prompt Library | Explore and reuse academic prompt templates. |
+| Prompt History | Save, revisit, and organize previously created prompts. |
+| Learning Progress | Track prompt-building activity and learning progress. |
+| User Profiles | Personalized workspaces for students, professors, and researchers. |
+| Campus Connect | Explore the academic community. |
+| Document Uploads | Upload PDF, DOCX, TXT, Markdown, and CSV files up to 4 MB. |
+| Multilingual Support | Generate prompts in English, Spanish, French, and Hindi. |
+| Accessibility | Simple-language mode and browser-based text-to-speech. |
+| Responsible AI | Verification reminders and academic integrity guidance. |
 
-## Run locally
+## Technology Stack
 
-### 1. Install prerequisites and dependencies
+| Layer | Technology |
+| --- | --- |
+| Frontend | React 19, Next.js, TypeScript |
+| Styling | Tailwind CSS |
+| Backend | Next.js App Router and API Routes |
+| Database | PostgreSQL |
+| Database Platform | Supabase |
+| Object Storage | Supabase Storage |
+| Database ORM | Drizzle ORM |
+| Authentication | Custom email and password authentication |
+| Validation | Zod |
+| Accessibility | Browser Web Speech API |
+| Deployment | Vercel |
+| Version Control | Git and GitHub |
+| Package Manager | pnpm |
 
-You’ll need Git, Node.js 22.13 or newer, and pnpm 11.25.0. If `pnpm --version` already shows `11.25.0`, you can use your existing installation.
+## System Architecture
+
+```mermaid
+flowchart TD
+    A[Students, Professors and Researchers] --> B[PromptLife AI Interface]
+    B --> C[Next.js Application]
+    C --> D[Server-Side API Routes]
+    D --> E[Authentication and Sessions]
+    D --> F[Prompt Builder]
+    D --> G[Academic Workspaces]
+    E --> H[(PostgreSQL)]
+    G --> H
+    D --> I[Supabase Storage]
+    F --> J[Structured Prompt]
+    J --> K[External AI Assistants]
+```
+
+## Project Structure
+
+```text
+promptlife-ai/
+├── app/
+│   ├── account/
+│   ├── api/
+│   ├── assignments/
+│   ├── challenge/
+│   ├── classmates/
+│   ├── dashboard/
+│   ├── demo/
+│   ├── profile/
+│   └── page.tsx
+├── components/
+├── db/
+├── drizzle-postgres/
+├── lib/
+├── public/
+├── scripts/
+├── package.json
+└── README.md
+```
+
+## Getting Started
+
+### 1. Prerequisites
+
+- Node.js 22.13 or newer
+- pnpm 11.25.0
+- Git
+- Supabase account
+
+### 2. Clone the repository
 
 ```bash
 git clone https://github.com/Rashmioffcialpage/promptlife-ai.git
 cd promptlife-ai
+```
+
+### 3. Install dependencies
+
+```bash
 pnpm install --frozen-lockfile
 ```
 
-You can open the folder in VS Code and run the remaining commands in its integrated terminal.
+### 4. Configure environment variables
 
-### 2. Initialize the local database
+Create a `.env.local` file in the project root.
 
-For a fresh local database, build the Cloudflare Worker and apply the five migrations in order. This sets up email accounts, prompt history, workspaces, and upload metadata. The migrations run against your local database.
-
-```bash
-pnpm exec vite build && (
-  set -e
-  for migration in drizzle/*.sql; do
-    node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js \
-      d1 execute DB --local \
-      --config dist/server/wrangler.json \
-      --persist-to .wrangler/state \
-      --file "$migration"
-  done
-)
+```env
+DATABASE_URL=your_postgresql_connection_string
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your_publishable_key
+SUPABASE_SECRET_KEY=your_server_side_secret_key
 ```
 
-The loop above is for Bash or Zsh. Local D1 and R2 data are stored under `.wrangler/`, which Git ignores.
+Use a separate development database when testing locally.
 
-### 3. Start the app
+Never commit environment files, database passwords, or secret API keys to GitHub.
 
-```bash
-pnpm exec vite --host localhost --port 5173 --strictPort
-```
+### 5. Configure the database
 
-Open [http://localhost:5173](http://localhost:5173). Choose **Sign in** to create a local email account or access an existing one. Keep the terminal running while you use the app. Press **Control+C** to stop it.
-
-### Optional Google sign-in
-
-1. In your Google OAuth web client, register `http://localhost:5173/api/auth/google/callback` as an authorized redirect URI.
-2. Copy `.dev.vars.example` to `.dev.vars` and set the Google client ID and secret.
-3. Generate a local session signing secret with `openssl rand -hex 32` and add it to `.dev.vars`.
-4. Restart the development server.
-
-To link Google to an existing PromptLife account, sign in with your password, then choose **Link Google account** in your profile. Use the same email address.
-
-## Technology
-
-| Layer | Tools |
-| --- | --- |
-| Interface | React 19, TypeScript, Tailwind CSS |
-| Application and build | Next.js-compatible App Router through Vinext, Vite |
-| Hosting and storage | Cloudflare Workers, D1, R2 |
-| Database access | Drizzle ORM |
-| Authentication | PromptLife email accounts and optional local Google OAuth |
-| Text-to-speech | Browser Web Speech API |
-
-## Project structure
+Create a Supabase project and apply the PostgreSQL migrations located in:
 
 ```text
-app/
-  account/         Account dashboard and prompt history
-  api/             Authentication, prompts, uploads, and workspace APIs
-  assignments/     Assignment workspace
-  challenge/       Prompt comparison activity
-  demo/            Public product walkthrough
-  page.tsx         Main entry point
-components/        Shared interface and workspace components
-db/                Database schema and access
-drizzle/           Local D1 migrations
-public/            PromptBot artwork, demo video, and other assets
-scripts/           Development and build scripts
+drizzle-postgres/
 ```
 
-## Development commands
+Apply the SQL migrations in numerical order using the Supabase SQL Editor.
 
-| Command | Purpose |
+Configure a private storage bucket named `documents` with a 4 MB file-size limit.
+
+Restrict database access to authorized server-side connections and enable appropriate database security policies.
+
+### 6. Start the development server
+
+```bash
+pnpm dev
+```
+
+Open:
+
+http://localhost:3000
+
+## Development Commands
+
+| Command | Description |
 | --- | --- |
-| `pnpm exec vite --host localhost --port 5173 --strictPort` | Start the local development server |
-| `pnpm exec vite build` | Build the Cloudflare Worker |
-| `pnpm lint` | Run lint checks |
-| `pnpm db:generate` | Generate a migration after editing `db/schema.ts` |
+| `pnpm dev` | Start the development server |
+| `pnpm build` | Create a production build |
+| `pnpm start` | Start the production server |
+| `pnpm lint` | Run ESLint |
+| `pnpm exec tsc --noEmit` | Check TypeScript |
+| `pnpm db:generate` | Generate database migrations |
 
-## Troubleshooting
+## Deployment
 
-| Issue | What to check |
-| --- | --- |
-| Port 5173 is busy | Stop the existing server or try `--port 5174`. If you use Google sign-in, keep the app on the origin registered for OAuth. |
-| Email authentication is unavailable | Confirm the database migrations completed, including `0004_daffy_lilandra.sql`, then restart Vite. |
-| Uploads fail locally | Confirm you are running the Cloudflare-backed Vite app and `.wrangler/` is writable. |
-| The Listen button has no sound | Check browser audio permissions and whether your device has a voice installed for the selected language. |
+PromptLife AI is deployed on Vercel with Supabase providing PostgreSQL database services and document storage.
 
-## Responsible use
+The production application is available at:
 
-Follow your instructor’s AI-use policy, verify claims and citations against original sources, and avoid uploading confidential or restricted material. You are responsible for your final work and for disclosing AI use when your course requires it.
+**https://promptlife-ai.vercel.app/**
+
+The application operates independently of its original hosting environment.
+
+## Responsible AI and Academic Integrity
+
+PromptLife AI is designed to support learning rather than replace independent academic work.
+
+Users are encouraged to:
+
+- Follow institutional AI-use policies.
+- Verify AI-generated claims and citations.
+- Protect confidential and sensitive information.
+- Disclose AI usage when required.
+- Maintain responsibility for their final academic work.
+
+## Future Development
+
+- Improved mobile responsiveness and navigation
+- Progressive Web App support
+- Production Google authentication
+- Expanded academic collaboration tools
+- Advanced prompt evaluation
+- Personalized learning recommendations
+- University integrations
+
+## Academic Project
+
+Developed for the **Long Island University AI Innovation Challenge**.
+
+PromptLife AI explores how structured prompt literacy and responsible AI practices can improve the academic experience for students, professors, and researchers.
 
 ## Author
 
-**Rashmi Thimmaraju**  
-M.S. in Artificial Intelligence, Long Island University, Brooklyn  
-Developed for the LIU AI Innovation Challenge
+**Rashmi Thimmaraju**
+
+M.S. in Artificial Intelligence  
+Long Island University, Brooklyn, New York
 
 [LinkedIn](https://www.linkedin.com/in/rashmi71269/) · [GitHub](https://github.com/Rashmioffcialpage)
+
+---
+
+**PromptLife AI — Learn smarter. Prompt better. Use AI responsibly.**
