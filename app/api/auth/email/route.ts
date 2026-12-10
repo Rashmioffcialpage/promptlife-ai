@@ -26,7 +26,7 @@ async function rateLimit(key: string) {
   const bucket = Math.floor(Date.now() / 600_000);
   const [result] = await getDb().insert(authAttempts).values({ key, window: bucket, count: 1 })
     .onConflictDoUpdate({ target: authAttempts.key, set: {
-      count: sql`CASE WHEN ${authAttempts.window} = ${bucket} THEN MIN(${authAttempts.count} + 1, 1000) ELSE 1 END`,
+      count: sql`CASE WHEN ${authAttempts.window} = ${bucket} THEN LEAST(${authAttempts.count} + 1, 1000) ELSE 1 END`,
       window: bucket,
     } }).returning({ count: authAttempts.count });
   return result.count;
@@ -63,7 +63,16 @@ export async function POST(request: Request) {
     const candidate = await passwordKey(data.password, salt ? Buffer.from(salt, "hex") : Buffer.alloc(16));
     if (!account?.passwordHash || expected.length !== candidate.length || !timingSafeEqual(expected, candidate)) return failure("Email or password is incorrect.", 401);
     return await issueSession(request, NextResponse.json({ next: landing(account) }), account.id);
-  } catch {
-    return failure("Email authentication is unavailable. Check the local database setup and try again.", 503);
+  } catch (error) {
+    console.error("Email authentication failed", {
+      name: error instanceof Error ? error.name : "Unknown",
+      code: (error as { code?: string })?.code,
+      causeCode: (error as { cause?: { code?: string } })?.cause?.code
+    });
+
+    return failure(
+      "Authentication is temporarily unavailable. Please try again.",
+      503
+    );
   }
 }
